@@ -1,0 +1,110 @@
+{
+  "slack": {
+    "workspace": "acme-corp.slack.com",
+    "channels": [
+      {
+        "id": "C01API",
+        "name": "#incidents-api",
+        "messages": [
+          {
+            "ts": "2026-04-16T09:12:00Z",
+            "user": "Priya Shah",
+            "text": "Seeing 503s on /v2/checkout for ~8% of requests in us-east-1. PagerDuty is open."
+          },
+          {
+            "ts": "2026-04-16T09:14:22Z",
+            "user": "Jordan Lee",
+            "text": "Deploy #4821 rolled out 20m ago — might be correlated. Checking canary metrics."
+          },
+          {
+            "ts": "2026-04-16T09:18:05Z",
+            "user": "Alex Kim",
+            "text": "Rollback initiated on checkout-service. ETA 5m."
+          }
+        ]
+      },
+      {
+        "id": "C01LEGAL",
+        "name": "#legal-ops",
+        "messages": [
+          {
+            "ts": "2026-04-10T16:40:00Z",
+            "user": "Morgan Ellis",
+            "text": "Reminder: Contoso renewal packet is in Drive under Legal/2026/Renewals."
+          }
+        ]
+      }
+    ]
+  },
+  "gmail": {
+    "threads": [
+      {
+        "thread_id": "thr-checkout-8842",
+        "subject": "RE: Checkout outage — customer impact summary",
+        "participants": ["oncall@acme.io", "sre@acme.io"],
+        "messages": [
+          {
+            "from": "sre@acme.io",
+            "sent_at": "2026-04-16T09:25:00Z",
+            "body": "Root cause: misconfigured timeout on payments-grpc client in checkout-service v2.4.1. Hotfix v2.4.2 pins timeout to 1200ms and restores SLO."
+          }
+        ]
+      },
+      {
+        "thread_id": "thr-contoso-2211",
+        "subject": "Contoso Master Services Agreement — renewal window",
+        "participants": ["legal@acme.io", "revops@acme.io"],
+        "messages": [
+          {
+            "from": "legal@acme.io",
+            "sent_at": "2026-04-08T11:02:00Z",
+            "body": "MSA auto-renews on 2026-06-30 unless terminated with 60 days notice. Pricing uplift capped at 3% YoY per Exhibit B."
+          }
+        ]
+      }
+    ]
+  },
+  "drive": {
+    "documents": [
+      {
+        "file_id": "DRV-LEGAL-CONTOSO-MSA",
+        "title": "Contoso_MSA_2024.pdf (extract)",
+        "snippet": "Term: Initial 24 months from Effective Date (2024-07-01). Renewal: successive 12-month terms unless notice per Section 8.2. Next renewal date: 2026-06-30."
+      },
+      {
+        "file_id": "DRV-PRD-CHECKOUT",
+        "title": "checkout_service_runbook.md",
+        "snippet": "Canary: 5% traffic for 15 minutes. Rollback: revert deploy tag and drain nodes. Known issue history: payments-grpc timeouts in Q2'26 — see INC-8842."
+      }
+    ]
+  },
+  "code": {
+    "pull_requests": [
+      {
+        "repo": "acme/checkout-service",
+        "number": 4821,
+        "title": "Tune payments-grpc client timeouts",
+        "status": "merged",
+        "author": "jordan.lee",
+        "comments": [
+          {
+            "user": "ci-bot",
+            "body": "All checks passed. Coverage 88%."
+          },
+          {
+            "user": "alex.kim",
+            "body": "LGTM — ship behind flag PAYMENTS_TIMEOUT_MS, default 400ms."
+          }
+        ],
+        "diff_summary": "Changes default payments-grpc deadline from 1200ms to 400ms in production profiles."
+      }
+    ],
+    "files": [
+      {
+        "file_id": "SRC-CHECKOUT-CONFIG",
+        "path": "services/checkout/config/production.yaml",
+        "content": "payments_grpc:\n  host: payments.internal\n  deadline_ms: 400\n  retries: 2\n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+# Dependencies & build
+node_modules
+dist
+
+# Env & local
+.env
+.env.*
+!.env.example
+
+# Logs & OS
+*.log
+.DS_Store
+
+# IDE (keep Cursor rules local if desired)
+.cursor/rules/openmemory.mdc
